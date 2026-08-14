@@ -1,0 +1,20 @@
+# A_memorix runs as a fixed-namespace stdio MCP child. The package must already
+# be installed with its MCP extra in the environment that launches DSH.
+- insert:
+    - id: a-memorix-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: a-memorix
+        transport: stdio
+        command: !!js process.env.A_MEMORIX_COMMAND || 'a-memorix'
+        args: !!js "['mcp', '--namespace', process.env.A_MEMORIX_NAMESPACE || 'deepseek-harness', '--data-dir', process.env.A_MEMORIX_DATA_DIR || dshHomePath('a-memorix'), '--create-namespace']"
+        cwd: !!js process.cwd()
+        failOnStartupError: true
+        reconnect:
+          enabled: true
+          initialDelayMs: 500
+          maxDelayMs: 30000
+          maxAttempts: 10
+
+    - id: a-memorix-guidance
+      name: a-memorix-deepseek-harness

@@ -1,0 +1,35 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Test plugin
+        run: npm test
+
+      - name: Check npm package contents
+        run: npm pack --dry-run
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned A_memorix validator
+        run: python -m pip install "a-memorix @ git+https://github.com/A-Dawn/A_memorix.git@19648502b375e082abc093ceb004e1612bb5b8ee"
+
+      - name: Validate adapter manifest
+        run: a-memorix adapter validate a-memorix-adapter.toml

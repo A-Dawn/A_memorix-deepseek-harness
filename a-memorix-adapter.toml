@@ -1,0 +1,35 @@
+schema_version = 1
+id = "org.a-dawn.deepseek-harness"
+name = "DeepSeek Harness Adapter"
+version = "0.1.0-alpha.2"
+runtime = "remote"
+package = "a-memorix-deepseek-harness"
+core_version = ">=2.0.0a2,<3.0"
+adapter_protocol = "1"
+transports = ["mcp"]
+host_ports = []
+license = "MIT"
+source = "https://github.com/A-Dawn/A_memorix-deepseek-harness"
+
+[permissions]
+api = [
+  "namespace.manage",
+  "memory.read",
+  "memory.write",
+  "memory.delete",
+  "job.read",
+]
+network = []
+filesystem = [
+  { path = "$DSH_HOME/a-memorix", access = "write" },
+  { path = "$A_MEMORIX_DATA_DIR", access = "write" },
+]
+environment = [
+  "A_MEMORIX_COMMAND",
+  "A_MEMORIX_CONFIG",
+  "A_MEMORIX_DATA_DIR",
+  "A_MEMORIX_LOG_FORMAT",
+  "A_MEMORIX_LOG_LEVEL",
+  "A_MEMORIX_NAMESPACE",
+]
+subprocess = true
