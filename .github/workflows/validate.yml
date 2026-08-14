@@ -29,7 +29,7 @@ jobs:
           python-version: "3.12"
 
       - name: 安装固定版本的 A_memorix 校验器
-        run: python -m pip install "a-memorix @ git+https://github.com/A-Dawn/A_memorix.git@19648502b375e082abc093ceb004e1612bb5b8ee"
+        run: python -m pip install "a-memorix @ git+https://github.com/A-Dawn/A_memorix.git@43bb59369164af58e0c1bcb62bd0279963bb3c69"
 
       - name: 校验适配器清单
         run: a-memorix adapter validate a-memorix-adapter.toml

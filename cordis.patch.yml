@@ -7,7 +7,7 @@
         serverName: a-memorix
         transport: stdio
         command: !!js process.env.A_MEMORIX_COMMAND || 'a-memorix'
-        args: !!js "['mcp', '--namespace', process.env.A_MEMORIX_NAMESPACE || 'deepseek-harness', '--data-dir', process.env.A_MEMORIX_DATA_DIR || dshHomePath('a-memorix'), '--create-namespace']"
+        args: !!js "['mcp', '--namespace', process.env.A_MEMORIX_NAMESPACE || 'deepseek-harness', '--data-dir', process.env.A_MEMORIX_DATA_DIR || dshHomePath('a-memorix'), '--create-namespace', '--mode', process.env.A_MEMORIX_MCP_MODE || 'standard']"
         cwd: !!js process.cwd()
         failOnStartupError: true
         reconnect:
