@@ -1,6 +1,6 @@
 {
   "name": "a-memorix-deepseek-harness",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-alpha.3",
   "description": "面向 DeepSeek Harness 的 A_memorix 记忆集成 bundle",
   "license": "MIT",
   "type": "module",

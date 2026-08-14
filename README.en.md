@@ -11,13 +11,27 @@ The bundle starts `a-memorix mcp` as a lifecycle-owned stdio child, exposes the 
 - DeepSeek Harness `0.1.0-rc.6` or a compatible release
 - Node.js `^22.19.0` or `>=24.0.0`
 - Python 3.12 or later
-- A_memorix `>=2.0.0a2,<3.0` with the `mcp` extra
+- A_memorix `>=2.0.0a3,<3.0` with the `mcp` and `vector` extras
 
 Install A_memorix in the environment that launches DSH:
 
 ```sh
-python -m pip install "a-memorix[mcp,vector]>=2.0.0a2,<3.0"
+python -m pip install "a-memorix[mcp,vector]>=2.0.0a3,<3.0"
 ```
+
+Standard mode requires OpenAI-compatible Embeddings and Chat Completions providers:
+
+```sh
+export A_MEMORIX_EMBEDDING_ENDPOINT="https://provider.example/v1"
+export A_MEMORIX_EMBEDDING_MODEL="embedding-model"
+export A_MEMORIX_EMBEDDING_API_KEY="..."
+export A_MEMORIX_EMBEDDING_DIMENSION="1024"
+export A_MEMORIX_LLM_ENDPOINT="https://provider.example/v1"
+export A_MEMORIX_LLM_MODEL="chat-model"
+export A_MEMORIX_LLM_API_KEY="..."
+```
+
+The configured dimension must match the provider response. Startup probes both providers before registering tools with DSH.
 
 Install this bundle into each DSH profile that should use memory:
 
@@ -36,7 +50,7 @@ Restart the selected profile after installation. Startup fails clearly if `a-mem
 
 ## Defaults
 
-The bundle works without adapter-specific configuration:
+Beyond the providers above, the bundle needs no adapter-specific configuration:
 
 | Setting | Default |
 | --- | --- |
@@ -44,9 +58,12 @@ The bundle works without adapter-specific configuration:
 | Data directory | `$DSH_HOME/a-memorix` |
 | Namespace creation | enabled |
 | MCP reconnect | enabled, 10 attempts |
-| Initial connection failure | fails startup |
+| Runtime mode | `standard` |
+| Provider, vector pool, or initial connection failure | fails startup |
 
-Every A_memorix namespace feature keeps the default selected by the installed core version. In `2.0.0a2`, relation vectors, relation extraction policy, dual vector pools, and metadata-only fallback are enabled by default. Embedding- and LLM-backed work still requires providers configured by the A_memorix deployment; without them, the core keeps supported sparse and metadata behavior instead of inventing provider credentials.
+Relation extraction, relation vectors, paragraph vectors, sparse retrieval, episodes, and person profiles are enabled by default. Standard mode requires metadata, sparse, graph, Embedding, LLM, paragraph-vector, and relation-vector capabilities to be ready. Runtime provider failures are reported as degraded health.
+
+Set `A_MEMORIX_MCP_MODE=degraded` only when partial metadata or sparse behavior is acceptable. That mode is outside the plugin's standard capability guarantee.
 
 ## Environment
 
@@ -56,6 +73,17 @@ Every A_memorix namespace feature keeps the default selected by the installed co
 | `A_MEMORIX_NAMESPACE` | Override the fixed namespace |
 | `A_MEMORIX_DATA_DIR` | Override the persistent data directory |
 | `A_MEMORIX_CONFIG` | Load an A_memorix TOML configuration file |
+| `A_MEMORIX_MCP_MODE` | Select `standard` or explicit `degraded` mode |
+| `A_MEMORIX_MCP_PROBE_LLM` | Enable the startup LLM probe; defaults to true |
+| `A_MEMORIX_EMBEDDING_ENDPOINT` | OpenAI-compatible Embeddings endpoint |
+| `A_MEMORIX_EMBEDDING_MODEL` | Embedding model |
+| `A_MEMORIX_EMBEDDING_API_KEY` | Embedding credential |
+| `A_MEMORIX_EMBEDDING_API_KEY_FILE` | File-based Embedding credential |
+| `A_MEMORIX_EMBEDDING_DIMENSION` | Actual vector dimension; defaults to 1024 |
+| `A_MEMORIX_LLM_ENDPOINT` | OpenAI-compatible Chat Completions endpoint |
+| `A_MEMORIX_LLM_MODEL` | Text-generation model |
+| `A_MEMORIX_LLM_API_KEY` | LLM credential |
+| `A_MEMORIX_LLM_API_KEY_FILE` | File-based LLM credential |
 | `A_MEMORIX_LOG_LEVEL` | Set A_memorix logging level |
 | `A_MEMORIX_LOG_FORMAT` | Select `json` or `text` logs |
 
@@ -63,7 +91,7 @@ Each running adapter instance stays bound to one namespace. Use another DSH prof
 
 ## Available operations
 
-The fixed-namespace server currently publishes memory ingestion, batch ingestion, search, direct reads, deletion, source deletion jobs, job queries, and namespace health. DeepSeek Harness qualifies them under the `mcp__a-memorix__` prefix.
+The fixed-namespace server publishes memory ingestion, batch ingestion, hybrid and semantic search, direct reads, deletion, source deletion jobs, job queries, and namespace health. Standard writes maintain metadata, sparse evidence, paragraph vectors, the relation graph, and relation vectors; deletion cleans the corresponding data. DeepSeek Harness qualifies the tools under the `mcp__a-memorix__` prefix.
 
 Memory use is model-directed in this release. The guidance encourages recall and durable writes, but the adapter does not silently archive every message. Deterministic automatic recall and automatic turn capture require durable Harness session-event integration and will be added as an explicit policy layer rather than hidden inside the transport bridge.
 
