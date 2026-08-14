@@ -1,6 +1,6 @@
 schema_version = 1
 id = "org.a-dawn.deepseek-harness"
-name = "DeepSeek Harness Adapter"
+name = "DeepSeek Harness 适配器"
 version = "0.1.0-alpha.2"
 runtime = "remote"
 package = "a-memorix-deepseek-harness"

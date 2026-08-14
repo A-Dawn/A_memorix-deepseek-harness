@@ -4,7 +4,7 @@ import test from 'node:test'
 
 const packageRoot = new URL('../', import.meta.url)
 
-test('exports an installable DSH bundle with stable local defaults', async () => {
+test('导出可安装且具有稳定本地默认值的 DSH bundle', async () => {
   const manifest = JSON.parse(await readFile(new URL('package.json', packageRoot), 'utf8'))
   const patch = await readFile(new URL('cordis.patch.yml', packageRoot), 'utf8')
 
