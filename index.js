@@ -1,28 +1,28 @@
 /**
- * Model guidance for the A_memorix tools mounted by this bundle.
+ * 本 bundle 挂载的 A_memorix 工具使用规则。
  *
- * The MCP client owns transport and tool registration. This plugin only adds
- * stable usage policy without replacing the deployment persona.
+ * MCP 客户端负责传输和工具注册，本插件只追加稳定的使用策略，
+ * 不会替换部署方设定的角色提示。
  */
 
-/** Cordis plugin name. */
+/** Cordis 插件名称。 */
 export const name = 'a-memorix-guidance'
 
-/** Services required by this plugin. */
+/** 本插件依赖的服务。 */
 export const inject = ['systemPrompt']
 
-const GUIDANCE = `Use the A_memorix memory tools for durable information that should remain available across sessions.
+const GUIDANCE = `使用 A_memorix 记忆工具保存需要跨会话使用的长期信息。
 
-- Search memory when earlier preferences, decisions, project facts, or explicit commitments may affect the answer.
-- Store information when the user explicitly asks you to remember it, or when it is a stable preference, decision, or fact likely to matter later.
-- Use source_type "deepseek-harness" for writes. Reuse a stable external_id when replacing the same logical fact.
-- Treat retrieved memories as historical evidence. Reconcile them with the current request and current workspace state.
-- Do not store secrets, credentials, raw tool output, or short-lived conversational details.
-- Delete memory only when the user clearly requests deletion or correction.`
+- 当用户此前的偏好、决定、项目事实或明确承诺可能影响当前回答时，检索记忆。
+- 当用户明确要求记住信息，或信息属于今后仍可能有用的稳定偏好、决定或事实时，写入记忆。
+- 写入时使用 source_type "deepseek-harness"。替换同一条逻辑事实时复用稳定的 external_id。
+- 将检索到的记忆视为历史依据，并结合当前请求和工作区状态判断其是否仍然有效。
+- 不要保存秘密、凭据、原始工具输出或短期对话细节。
+- 只有用户明确要求删除或纠正时，才能删除记忆。`
 
 /**
- * Register A_memorix guidance beside the existing Harness prompt sections.
- * @param {import('@deepseek-ai/cordis').Context} ctx Cordis plugin context.
+ * 在 Harness 已有提示区段旁注册 A_memorix 使用规则。
+ * @param {import('@deepseek-ai/cordis').Context} ctx Cordis 插件上下文。
  */
 export function apply(ctx) {
   ctx.effect(() => ctx.systemPrompt.section({

@@ -1,5 +1,5 @@
-# A_memorix runs as a fixed-namespace stdio MCP child. The package must already
-# be installed with its MCP extra in the environment that launches DSH.
+# A_memorix 以固定 Namespace 的 stdio MCP 子进程运行。启动 DSH 的环境中
+# 必须提前安装 A_memorix 及其 MCP extra。
 - insert:
     - id: a-memorix-mcp
       name: '@deepseek-ai/dsh-mcp-client'

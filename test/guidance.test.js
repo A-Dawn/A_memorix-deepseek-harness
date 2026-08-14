@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { apply, inject, name } from '../index.js'
 
-test('registers additive A_memorix guidance', () => {
+test('追加注册 A_memorix 使用规则', () => {
   let registered
   let disposed = false
   let effectLabel
@@ -30,7 +30,7 @@ test('registers additive A_memorix guidance', () => {
   assert.equal(effectLabel, 'a-memorix-guidance.section()')
   assert.equal(registered.name, 'tool:a-memorix')
   assert.equal(registered.order, 160)
-  assert.match(registered.text, /Search memory/)
+  assert.match(registered.text, /检索记忆/)
   assert.match(registered.text, /source_type "deepseek-harness"/)
 
   disposer()

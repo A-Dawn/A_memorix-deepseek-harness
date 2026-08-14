@@ -1,7 +1,7 @@
 {
   "name": "a-memorix-deepseek-harness",
   "version": "0.1.0-alpha.2",
-  "description": "A_memorix memory integration bundle for DeepSeek Harness",
+  "description": "面向 DeepSeek Harness 的 A_memorix 记忆集成 bundle",
   "license": "MIT",
   "type": "module",
   "main": "./index.js",
@@ -15,7 +15,7 @@
     "cordis.patch.yml",
     "a-memorix-adapter.toml",
     "README.md",
-    "README.zh-CN.md",
+    "README.en.md",
     "LICENSE"
   ],
   "scripts": {

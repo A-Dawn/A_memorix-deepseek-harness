@@ -1,4 +1,4 @@
-name: Validate
+name: 校验
 
 on:
   push:
@@ -18,18 +18,18 @@ jobs:
         with:
           node-version: 24
 
-      - name: Test plugin
+      - name: 运行插件测试
         run: npm test
 
-      - name: Check npm package contents
+      - name: 检查 npm 包内容
         run: npm pack --dry-run
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install pinned A_memorix validator
+      - name: 安装固定版本的 A_memorix 校验器
         run: python -m pip install "a-memorix @ git+https://github.com/A-Dawn/A_memorix.git@19648502b375e082abc093ceb004e1612bb5b8ee"
 
-      - name: Validate adapter manifest
+      - name: 校验适配器清单
         run: a-memorix adapter validate a-memorix-adapter.toml
