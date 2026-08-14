@@ -11,15 +11,34 @@ The bundle starts `a-memorix mcp` as a lifecycle-owned stdio child, exposes the 
 - DeepSeek Harness `0.1.0-rc.6` or a compatible release
 - Node.js `^22.19.0` or `>=24.0.0`
 - Python 3.12 or later
+- pnpm available on `PATH` for `dsh plugin` profile management
 - A_memorix `>=2.0.0a3,<3.0` with the `mcp` and `vector` extras
 
-Install A_memorix in the environment that launches DSH:
+## Quick install
+
+The commands below target the `web` profile. Replace `web` with `headless` for a headless agent. Install the plugin and A_memorix, and provide the environment variables, under the same user and runtime environment that launches DSH.
+
+### 1. Install A_memorix
+
+The standard feature set requires MCP, Faiss vector retrieval, and provider clients, so install both the `mcp` and `vector` extras:
 
 ```sh
 python -m pip install "a-memorix[mcp,vector]>=2.0.0a3,<3.0"
 ```
 
-Standard mode requires OpenAI-compatible Embeddings and Chat Completions providers:
+Confirm that DSH can resolve the executable:
+
+```sh
+a-memorix --version
+```
+
+If the Python scripts directory is not on `PATH`, set `A_MEMORIX_COMMAND` to the absolute path of the `a-memorix` executable.
+
+### 2. Configure providers
+
+Standard mode requires OpenAI-compatible Embeddings and Chat Completions providers. These values must be present in the DSH process environment before startup. `A_MEMORIX_EMBEDDING_DIMENSION` must match the actual provider response.
+
+macOS, Linux, or another POSIX shell:
 
 ```sh
 export A_MEMORIX_EMBEDDING_ENDPOINT="https://provider.example/v1"
@@ -31,22 +50,67 @@ export A_MEMORIX_LLM_MODEL="chat-model"
 export A_MEMORIX_LLM_API_KEY="..."
 ```
 
-The configured dimension must match the provider response. Startup probes both providers before registering tools with DSH.
+Windows PowerShell:
 
-Install this bundle into each DSH profile that should use memory:
-
-```sh
-dsh plugin --profile web add a-memorix-deepseek-harness
-dsh plugin --profile headless add a-memorix-deepseek-harness
+```powershell
+$env:A_MEMORIX_EMBEDDING_ENDPOINT = "https://provider.example/v1"
+$env:A_MEMORIX_EMBEDDING_MODEL = "embedding-model"
+$env:A_MEMORIX_EMBEDDING_API_KEY = "..."
+$env:A_MEMORIX_EMBEDDING_DIMENSION = "1024"
+$env:A_MEMORIX_LLM_ENDPOINT = "https://provider.example/v1"
+$env:A_MEMORIX_LLM_MODEL = "chat-model"
+$env:A_MEMORIX_LLM_API_KEY = "..."
 ```
 
-Until the npm package is published, install a checkout or the Git repository instead:
+Use `A_MEMORIX_EMBEDDING_API_KEY_FILE` and `A_MEMORIX_LLM_API_KEY_FILE` instead when credentials should come from read-only files. Startup probes both providers before registering tools with DSH.
+
+### 3. Install the plugin
+
+The public package is currently an alpha. Select the npm `alpha` channel explicitly:
 
 ```sh
-dsh plugin --profile web add https://github.com/A-Dawn/A_memorix-deepseek-harness.git
+dsh plugin --profile web add a-memorix-deepseek-harness@alpha
 ```
 
-Restart the selected profile after installation. Startup fails clearly if `a-memorix` is missing or its initial MCP tool discovery fails.
+Install it separately in every profile that needs memory:
+
+```sh
+dsh plugin --profile headless add a-memorix-deepseek-harness@alpha
+```
+
+Git specs and local paths remain available for development checkouts. Regular users should install the published `@alpha` package.
+
+### 4. Verify and start
+
+Confirm that the composed configuration contains the `a-memorix-deepseek-harness` layer and the `a-memorix-mcp` entry:
+
+```sh
+dsh --profile web --dump-config
+```
+
+Then start the profile normally:
+
+```sh
+dsh --profile web
+```
+
+Startup fails clearly when the `a-memorix` command is missing, a provider probe fails, vector pools are unavailable, or initial MCP tool discovery fails. It will not silently run without the standard memory capability set.
+
+## Update and uninstall
+
+Run the install command again to update that profile to the current alpha:
+
+```sh
+dsh plugin --profile web add a-memorix-deepseek-harness@alpha
+```
+
+Remove the plugin with:
+
+```sh
+dsh plugin --profile web remove a-memorix-deepseek-harness
+```
+
+Removal drops the profile dependency and configuration layer. It does not delete memory data under `$DSH_HOME/a-memorix`.
 
 ## Defaults
 

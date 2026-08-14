@@ -11,15 +11,34 @@ bundle 会随着 Harness 插件生命周期启动和停止 `a-memorix mcp` 子�
 - DeepSeek Harness `0.1.0-rc.6` 或兼容版本
 - Node.js `^22.19.0` 或 `>=24.0.0`
 - Python 3.12 或更高版本
+- pnpm 已加入 `PATH`，供 `dsh plugin` 管理 profile 依赖
 - A_memorix `>=2.0.0a3,<3.0`，并安装 `mcp`、`vector` extra
 
-在启动 DSH 的环境中安装 A_memorix：
+## 快速安装
+
+下面以 `web` profile 为例。若使用无界面 Agent，把命令中的 `web` 换成 `headless`。插件、A_memorix 和 Provider 环境变量必须安装或设置在实际启动 DSH 的同一用户与运行环境中。
+
+### 1. 安装 A_memorix
+
+正式功能依赖 MCP、Faiss 向量检索和 Provider 客户端，因此需要同时安装 `mcp`、`vector` extra：
 
 ```sh
 python -m pip install "a-memorix[mcp,vector]>=2.0.0a3,<3.0"
 ```
 
-标准模式要求配置 OpenAI 兼容的 Embedding 和 Chat Completions 服务。密钥可以来自环境变量，也可以来自只读文件：
+确认 DSH 启动时能够找到命令：
+
+```sh
+a-memorix --version
+```
+
+如果 Python 安装目录不在 `PATH`，可以通过 `A_MEMORIX_COMMAND` 指定 `a-memorix` 可执行文件的绝对路径。
+
+### 2. 配置模型服务
+
+标准模式要求 OpenAI 兼容的 Embeddings 和 Chat Completions 服务。以下值必须在启动 DSH 前进入其进程环境；`A_MEMORIX_EMBEDDING_DIMENSION` 必须与 Embedding 服务实际返回的维度一致。
+
+macOS、Linux 或其他 POSIX shell：
 
 ```sh
 export A_MEMORIX_EMBEDDING_ENDPOINT="https://provider.example/v1"
@@ -31,22 +50,67 @@ export A_MEMORIX_LLM_MODEL="chat-model"
 export A_MEMORIX_LLM_API_KEY="..."
 ```
 
-`A_MEMORIX_EMBEDDING_DIMENSION` 必须与服务实际返回的维度一致。启动时会发送一次 Embedding 探测和一次短 LLM 探测，验证通过后才向 DSH 注册工具。
+Windows PowerShell：
 
-把 bundle 安装到需要记忆能力的 DSH profile：
-
-```sh
-dsh plugin --profile web add a-memorix-deepseek-harness
-dsh plugin --profile headless add a-memorix-deepseek-harness
+```powershell
+$env:A_MEMORIX_EMBEDDING_ENDPOINT = "https://provider.example/v1"
+$env:A_MEMORIX_EMBEDDING_MODEL = "embedding-model"
+$env:A_MEMORIX_EMBEDDING_API_KEY = "..."
+$env:A_MEMORIX_EMBEDDING_DIMENSION = "1024"
+$env:A_MEMORIX_LLM_ENDPOINT = "https://provider.example/v1"
+$env:A_MEMORIX_LLM_MODEL = "chat-model"
+$env:A_MEMORIX_LLM_API_KEY = "..."
 ```
 
-npm 包发布前可以安装本地目录或 Git 仓库：
+不希望把密钥直接放入环境变量时，可改用 `A_MEMORIX_EMBEDDING_API_KEY_FILE`、`A_MEMORIX_LLM_API_KEY_FILE` 指向只读文件。启动时会分别进行一次 Embedding 探测和一次短 LLM 探测，通过后才向 DSH 注册工具。
+
+### 3. 安装插件
+
+当前公开版本处于 alpha 阶段，请显式使用 npm 的 `alpha` 渠道：
 
 ```sh
-dsh plugin --profile web add https://github.com/A-Dawn/A_memorix-deepseek-harness.git
+dsh plugin --profile web add a-memorix-deepseek-harness@alpha
 ```
 
-安装后重新启动相应 profile。如果找不到 `a-memorix` 命令，或者首次 MCP 工具发现失败，profile 会直接报告启动错误，不会在缺少记忆工具的状态下静默运行。
+需要同时为多个 profile 启用时，应逐个安装：
+
+```sh
+dsh plugin --profile headless add a-memorix-deepseek-harness@alpha
+```
+
+安装开发分支或本地 checkout 时，可以改用 Git spec 或本地路径；普通用户应优先安装 npm 的 `@alpha` 包。
+
+### 4. 验证并启动
+
+检查组合后的配置是否包含 `a-memorix-deepseek-harness` 层和 `a-memorix-mcp` 条目：
+
+```sh
+dsh --profile web --dump-config
+```
+
+随后正常启动 profile：
+
+```sh
+dsh --profile web
+```
+
+如果找不到 `a-memorix` 命令、Provider 探测失败、向量池不可用，或者首次 MCP 工具发现失败，profile 会直接报告启动错误，不会在缺少标准记忆能力的状态下静默运行。
+
+## 更新与卸载
+
+重新执行安装命令即可把指定 profile 更新到当前 `alpha` 版本：
+
+```sh
+dsh plugin --profile web add a-memorix-deepseek-harness@alpha
+```
+
+卸载插件：
+
+```sh
+dsh plugin --profile web remove a-memorix-deepseek-harness
+```
+
+卸载只会移除 profile 中的插件依赖和配置层，不会删除 `$DSH_HOME/a-memorix` 中的记忆数据。
 
 ## 默认行为
 
