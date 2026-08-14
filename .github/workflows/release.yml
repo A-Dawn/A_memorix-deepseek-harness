@@ -32,6 +32,9 @@ jobs:
           test "${GITHUB_REF_NAME}" = "v${version}"
           grep -Fq "version = \"${version}\"" a-memorix-adapter.toml
 
+      - name: 安装锁定依赖
+        run: npm ci
+
       - name: 运行插件测试
         run: npm test
 

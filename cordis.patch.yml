@@ -1,20 +1,10 @@
-# A_memorix 以固定 Namespace 的 stdio MCP 子进程运行。启动 DSH 的环境中
-# 必须提前安装 A_memorix 及其 MCP extra。
+# A_memorix 运行时从 DSH settings 与 credentials 服务取得配置，用户无需设置环境变量。
 - insert:
-    - id: a-memorix-mcp
-      name: '@deepseek-ai/dsh-mcp-client'
+    - id: a-memorix-runtime
+      name: a-memorix-deepseek-harness/runtime
       config:
-        serverName: a-memorix
-        transport: stdio
-        command: !!js process.env.A_MEMORIX_COMMAND || 'a-memorix'
-        args: !!js "['mcp', '--namespace', process.env.A_MEMORIX_NAMESPACE || 'deepseek-harness', '--data-dir', process.env.A_MEMORIX_DATA_DIR || dshHomePath('a-memorix'), '--create-namespace', '--mode', process.env.A_MEMORIX_MCP_MODE || 'standard']"
-        cwd: !!js process.cwd()
-        failOnStartupError: true
-        reconnect:
-          enabled: true
-          initialDelayMs: 500
-          maxDelayMs: 30000
-          maxAttempts: 10
+        configPath: !!js dshHomePath('a-memorix', 'dsh.generated.toml')
+        dataDir: !!js dshHomePath('a-memorix')
 
     - id: a-memorix-guidance
       name: a-memorix-deepseek-harness

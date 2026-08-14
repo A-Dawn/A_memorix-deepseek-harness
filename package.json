@@ -1,17 +1,19 @@
 {
   "name": "a-memorix-deepseek-harness",
-  "version": "0.1.0-alpha.4",
+  "version": "0.1.0-alpha.5",
   "description": "面向 DeepSeek Harness 的 A_memorix 记忆集成 bundle",
   "license": "MIT",
   "type": "module",
   "main": "./index.js",
   "exports": {
     ".": "./index.js",
+    "./runtime": "./runtime.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
   "files": [
     "index.js",
+    "runtime.js",
     "cordis.patch.yml",
     "a-memorix-adapter.toml",
     "README.md",
@@ -42,7 +44,11 @@
     }
   },
   "dependencies": {
-    "@deepseek-ai/dsh-mcp-client": "0.1.0-rc.6"
+    "@deepseek-ai/dsh-credentials": "0.1.0-rc.6",
+    "@deepseek-ai/dsh-mcp-client": "0.1.0-rc.6",
+    "@deepseek-ai/dsh-settings": "0.1.0-rc.6",
+    "@deepseek-ai/schemastery": "^3.18.1",
+    "smol-toml": "^1.8.0"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.1",
